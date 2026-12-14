@@ -1,0 +1,40 @@
+.quote {
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.quote figure {
+  margin: 0;
+  padding: 24px 32px;
+  border-left: 4px solid var(--link-color);
+  background-color: var(--light-color);
+  border-radius: 0 12px 12px 0;
+}
+
+.quote .quote-text {
+  margin: 0;
+  font-family: var(--heading-font-family);
+  font-size: var(--heading-font-size-m);
+  font-style: italic;
+  line-height: 1.4;
+}
+
+.quote .quote-text p {
+  margin: 0;
+}
+
+.quote figcaption {
+  display: flex;
+  flex-direction: column;
+  margin-top: 16px;
+  font-size: var(--body-font-size-s);
+}
+
+.quote .quote-author {
+  font-weight: 700;
+}
+
+.quote .quote-role {
+  color: var(--dark-color);
+  font-size: var(--body-font-size-xs);
+}
