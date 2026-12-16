@@ -142,6 +142,40 @@
     ]
   },
   {
+    "id": "callout",
+    "fields": [
+      {
+        "component": "select",
+        "name": "classes",
+        "label": "Type",
+        "valueType": "string",
+        "value": "info",
+        "options": [
+          {
+            "name": "Info",
+            "value": "info"
+          },
+          {
+            "name": "Success",
+            "value": "success"
+          },
+          {
+            "name": "Warning",
+            "value": "warning"
+          }
+        ]
+      },
+      {
+        "component": "richtext",
+        "name": "message",
+        "value": "",
+        "label": "Message",
+        "description": "Start with a bold line to use it as the title",
+        "valueType": "string"
+      }
+    ]
+  },
+  {
     "id": "card",
     "fields": [
       {

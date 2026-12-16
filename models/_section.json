@@ -51,6 +51,7 @@
         "cards",
         "columns",
         "quote",
+        "callout",
         "fragment"
       ]
     }
