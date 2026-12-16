@@ -20,14 +20,14 @@ export default function decorate(block) {
     if (author) {
       const name = document.createElement('span');
       name.className = 'quote-author';
-      moveInstrumentation(authorRow, name);
+      moveInstrumentation(authorRow.querySelector('[data-aue-prop]') || authorRow, name);
       name.textContent = author;
       caption.append(name);
     }
     if (role) {
       const roleEl = document.createElement('span');
       roleEl.className = 'quote-role';
-      moveInstrumentation(roleRow, roleEl);
+      moveInstrumentation(roleRow.querySelector('[data-aue-prop]') || roleRow, roleEl);
       roleEl.textContent = role;
       caption.append(roleEl);
     }
