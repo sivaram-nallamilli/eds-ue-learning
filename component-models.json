@@ -217,6 +217,202 @@
             "value": "updatedAt:asc"
           }
         ]
+      },
+      {
+        "component": "multiselect",
+        "name": "filters",
+        "label": "Filters for visitors",
+        "description": "Filters shown under the search bar.",
+        "valueType": "string",
+        "value": "newsSite,dateRange",
+        "options": [
+          {
+            "name": "News site",
+            "value": "newsSite"
+          },
+          {
+            "name": "Published date range",
+            "value": "dateRange"
+          }
+        ]
+      },
+      {
+        "component": "multiselect",
+        "name": "newsSites",
+        "label": "News sites to offer",
+        "description": "Sources in the News site filter. Needs the News site filter above; select none to hide it.",
+        "valueType": "string",
+        "value": "Arstechnica,ESA,NASA,Spaceflight Now,SpaceNews",
+        "options": [
+          {
+            "name": "ABC News",
+            "value": "ABC News"
+          },
+          {
+            "name": "AmericaSpace",
+            "value": "AmericaSpace"
+          },
+          {
+            "name": "Arstechnica",
+            "value": "Arstechnica"
+          },
+          {
+            "name": "Blue Origin",
+            "value": "Blue Origin"
+          },
+          {
+            "name": "Boeing",
+            "value": "Boeing"
+          },
+          {
+            "name": "CNBC",
+            "value": "CNBC"
+          },
+          {
+            "name": "CNES",
+            "value": "CNES"
+          },
+          {
+            "name": "ElonX",
+            "value": "ElonX"
+          },
+          {
+            "name": "ESA",
+            "value": "ESA"
+          },
+          {
+            "name": "Euronews",
+            "value": "Euronews"
+          },
+          {
+            "name": "European Spaceflight",
+            "value": "European Spaceflight"
+          },
+          {
+            "name": "Horizon",
+            "value": "Horizon"
+          },
+          {
+            "name": "Jet Propulsion Laboratory",
+            "value": "Jet Propulsion Laboratory"
+          },
+          {
+            "name": "NASA",
+            "value": "NASA"
+          },
+          {
+            "name": "NASASpaceflight",
+            "value": "NASASpaceflight"
+          },
+          {
+            "name": "National Geographic",
+            "value": "National Geographic"
+          },
+          {
+            "name": "National Space Society",
+            "value": "National Space Society"
+          },
+          {
+            "name": "Phys",
+            "value": "Phys"
+          },
+          {
+            "name": "Planetary Society",
+            "value": "Planetary Society"
+          },
+          {
+            "name": "Reuters",
+            "value": "Reuters"
+          },
+          {
+            "name": "Space.com",
+            "value": "Space.com"
+          },
+          {
+            "name": "SpaceDaily",
+            "value": "SpaceDaily"
+          },
+          {
+            "name": "SpaceFlight Insider",
+            "value": "SpaceFlight Insider"
+          },
+          {
+            "name": "Spaceflight Now",
+            "value": "Spaceflight Now"
+          },
+          {
+            "name": "SpaceNews",
+            "value": "SpaceNews"
+          },
+          {
+            "name": "SpacePolicyOnline.com",
+            "value": "SpacePolicyOnline.com"
+          },
+          {
+            "name": "Space Scout",
+            "value": "Space Scout"
+          },
+          {
+            "name": "SpaceX",
+            "value": "SpaceX"
+          },
+          {
+            "name": "SyFy",
+            "value": "SyFy"
+          },
+          {
+            "name": "TechCrunch",
+            "value": "TechCrunch"
+          },
+          {
+            "name": "Teslarati",
+            "value": "Teslarati"
+          },
+          {
+            "name": "The Drive",
+            "value": "The Drive"
+          },
+          {
+            "name": "The Japan Times",
+            "value": "The Japan Times"
+          },
+          {
+            "name": "The Launch Pad",
+            "value": "The Launch Pad"
+          },
+          {
+            "name": "The National",
+            "value": "The National"
+          },
+          {
+            "name": "The New York Times",
+            "value": "The New York Times"
+          },
+          {
+            "name": "The Space Devs",
+            "value": "The Space Devs"
+          },
+          {
+            "name": "The Space Review",
+            "value": "The Space Review"
+          },
+          {
+            "name": "The Verge",
+            "value": "The Verge"
+          },
+          {
+            "name": "The Wall Street Journal",
+            "value": "The Wall Street Journal"
+          },
+          {
+            "name": "United Launch Alliance",
+            "value": "United Launch Alliance"
+          },
+          {
+            "name": "Virgin Galactic",
+            "value": "Virgin Galactic"
+          }
+        ]
       }
     ]
   },
