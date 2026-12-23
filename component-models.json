@@ -193,36 +193,28 @@
         ]
       },
       {
-        "component": "select",
-        "name": "sort",
-        "label": "Sort by",
+        "component": "multiselect",
+        "name": "sortOptions",
+        "label": "Sort options for visitors",
+        "description": "Choices shown in the Sort dropdown. The first one selected (in list order) is the default. Select one or none to hide the dropdown.",
         "valueType": "string",
-        "value": "publishedAt",
-        "options": [
-          {
-            "name": "Published date",
-            "value": "publishedAt"
-          },
-          {
-            "name": "Last updated",
-            "value": "updatedAt"
-          }
-        ]
-      },
-      {
-        "component": "select",
-        "name": "order",
-        "label": "Sort order",
-        "valueType": "string",
-        "value": "desc",
+        "value": "publishedAt:desc,publishedAt:asc",
         "options": [
           {
             "name": "Newest first",
-            "value": "desc"
+            "value": "publishedAt:desc"
           },
           {
             "name": "Oldest first",
-            "value": "asc"
+            "value": "publishedAt:asc"
+          },
+          {
+            "name": "Recently updated",
+            "value": "updatedAt:desc"
+          },
+          {
+            "name": "Least recently updated",
+            "value": "updatedAt:asc"
           }
         ]
       }

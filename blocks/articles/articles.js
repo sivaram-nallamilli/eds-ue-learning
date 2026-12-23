@@ -2,7 +2,16 @@
 const DEFAULT_ENDPOINT = '/api/articles';
 const DEFAULT_PAGE_SIZE = 10;
 const DEFAULT_COLUMNS = ['title', 'newsSite', 'publishedAt'];
-const SORT_FIELDS = ['publishedAt', 'updatedAt'];
+const DEFAULT_SORT = 'publishedAt:desc';
+
+// Sort choices a visitor can pick. The keys are the multiselect values from authoring
+// ("field:order"); the labels are shown in the Sort dropdown.
+const SORT_LABELS = {
+  'publishedAt:desc': 'Newest first',
+  'publishedAt:asc': 'Oldest first',
+  'updatedAt:desc': 'Recently updated',
+  'updatedAt:asc': 'Least recently updated',
+};
 
 // Maps each column key (the multiselect values) to its table header text.
 // Also acts as the allow-list of valid columns.
@@ -18,22 +27,22 @@ const COLUMN_LABELS = {
 /**
  * Reads the authored settings from the block markup. EDS renders one row (div) per
  * field, in the order defined in _articles.json: endpoint, page size, columns, sort
- * field, sort order. Missing or invalid values fall back to the defaults above.
+ * options. Missing or invalid values fall back to the defaults above.
  * @param {Element} block The block element
- * @returns {{endpoint: string, pageSize: number, columns: string[], sort: string,
- *   order: string}} The settings
+ * @returns {{endpoint: string, pageSize: number, columns: string[], sortOptions: string[]}}
+ *   The settings. sortOptions are keys of SORT_LABELS; the first is the default.
  */
 function readConfig(block) {
-  const [endpoint, pageSize, columns, sort, order] = [...block.querySelectorAll(':scope > div')]
+  const [endpoint, pageSize, columns, sortOptions] = [...block.querySelectorAll(':scope > div')]
     .map((row) => row.textContent.trim());
   const size = Number.parseInt(pageSize, 10);
   const cols = (columns || '').split(',').map((c) => c.trim()).filter((c) => COLUMN_LABELS[c]);
+  const sorts = (sortOptions || '').split(',').map((s) => s.trim()).filter((s) => SORT_LABELS[s]);
   return {
     endpoint: endpoint || DEFAULT_ENDPOINT,
     pageSize: size > 0 ? size : DEFAULT_PAGE_SIZE,
     columns: cols.length ? cols : DEFAULT_COLUMNS,
-    sort: SORT_FIELDS.includes(sort) ? sort : SORT_FIELDS[0],
-    order: order === 'asc' ? 'asc' : 'desc',
+    sortOptions: sorts.length ? sorts : [DEFAULT_SORT],
   };
 }
 
@@ -162,8 +171,64 @@ function renderPager(page, totalPages, onChange) {
 }
 
 /**
- * Decorates the articles block: reads the authored settings, then fetches a page of
- * articles from the configured endpoint and renders them as a table with pagination.
+ * Builds the toolbar: a search box and, when the author allows more than one sort
+ * option, a Sort dropdown after it. Nothing is loaded here; the caller handles the events.
+ * @param {string[]} sortOptions Keys of SORT_LABELS allowed by the author (first = default)
+ * @param {function(): void} onChange Called when the visitor searches or changes the sort
+ * @returns {{form: HTMLFormElement, getQuery: function(): string, getSort: function(): string}}
+ *   The form element plus getters for the current search term and selected sort option
+ */
+function renderToolbar(sortOptions, onChange) {
+  const form = document.createElement('form');
+  form.className = 'articles-toolbar';
+  form.setAttribute('role', 'search');
+
+  const search = document.createElement('input');
+  search.type = 'search';
+  search.name = 'search';
+  search.placeholder = 'Search articles';
+  search.setAttribute('aria-label', 'Search articles');
+  search.maxLength = 100;
+
+  const submit = document.createElement('button');
+  submit.type = 'submit';
+  submit.textContent = 'Search';
+
+  form.append(search, submit);
+
+  let select;
+  if (sortOptions.length > 1) {
+    const label = document.createElement('label');
+    label.className = 'articles-sort';
+    label.append('Sort by ');
+    select = document.createElement('select');
+    sortOptions.forEach((key) => {
+      const option = document.createElement('option');
+      option.value = key;
+      option.textContent = SORT_LABELS[key];
+      select.append(option);
+    });
+    select.addEventListener('change', onChange);
+    label.append(select);
+    form.append(label);
+  }
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    onChange();
+  });
+
+  return {
+    form,
+    getQuery: () => search.value.trim(),
+    getSort: () => (select ? select.value : sortOptions[0]),
+  };
+}
+
+/**
+ * Decorates the articles block: reads the authored settings, shows the search and sort
+ * toolbar, then fetches a page of articles from the configured endpoint and renders
+ * them as a table with pagination.
  * @param {Element} block The block element
  */
 export default async function decorate(block) {
@@ -175,34 +240,55 @@ export default async function decorate(block) {
   status.setAttribute('role', 'status');
   const results = document.createElement('div');
   results.className = 'articles-results';
-  block.append(results, status);
+
+  // Searching or changing the sort always restarts at page 1
+  // eslint-disable-next-line no-use-before-define
+  const toolbar = renderToolbar(config.sortOptions, () => load(1));
+  block.append(toolbar.form, results, status);
+
+  // Lets us ignore a slow response when a newer request has been made
+  let latest = 0;
 
   /**
-   * Fetches one page from the endpoint and shows it. Called once for page 1 and again
-   * every time a pager button is clicked. Shows an error message if the request fails.
+   * Fetches one page from the endpoint using the current search term and sort option,
+   * and shows it. Called for page 1 on start, search and sort change, and for any page
+   * when a pager button is clicked. Shows a message if nothing matches or the request fails.
    * @param {number} page The page to load (1-based)
    */
   async function load(page) {
+    latest += 1;
+    const request = latest;
     status.textContent = 'Loading articles…';
     block.classList.add('loading');
     try {
+      const [sort, order] = toolbar.getSort().split(':');
+      const query = toolbar.getQuery();
       const url = new URL(config.endpoint, window.location.href);
       url.searchParams.set('page', page);
       url.searchParams.set('pageSize', config.pageSize);
-      url.searchParams.set('sort', config.sort);
-      url.searchParams.set('order', config.order);
+      url.searchParams.set('sort', sort);
+      url.searchParams.set('order', order);
+      if (query) url.searchParams.set('search', query);
       const resp = await fetch(url);
       if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
       const data = await resp.json();
+      if (request !== latest) return;
+      if (!data.items.length) {
+        results.replaceChildren();
+        status.textContent = query ? `No articles found for “${query}”.` : 'No articles found.';
+        return;
+      }
       results.replaceChildren(
         renderTable(config.columns, data.items),
         renderPager(data.page, data.totalPages, load),
       );
       status.textContent = `Page ${data.page} of ${data.totalPages} (${data.total} articles)`;
     } catch (e) {
+      if (request !== latest) return;
+      results.replaceChildren();
       status.textContent = 'Articles could not be loaded. Please try again later.';
     } finally {
-      block.classList.remove('loading');
+      if (request === latest) block.classList.remove('loading');
     }
   }
 
